@@ -76,7 +76,8 @@ else
   # refuse if the phone doesn't have room — iOS and Android share the APFS container, so an
   # overflow would hurt iOS, not just Android.
   img_kb=$(( $(wc -c < "$IMAGE") / 1024 ))
-  free_kb=$(ios "df -k /var/mnt/android 2>/dev/null | awk 'NR==2{print \$4}'" 2>/dev/null | tr -d '\r')
+  # parse df on the Mac: palera1n's rootful bootstrap ships no awk on the phone
+  free_kb=$(ios 'df -k /var/mnt/android 2>/dev/null' 2>/dev/null | tr -d '\r' | awk 'NR==2{print $4}')
   case "$free_kb" in
     ''|*[!0-9]*) die "could not read free space on the phone (df failed) — refusing to upload a 3 GB image blind. iOS and Android share the APFS container, so this must be confirmed; check the phone's SSH and re-run." ;;
     *) [ "$free_kb" -gt $((img_kb + 1048576)) ] || die "not enough space on the phone: need ~$((img_kb/1024)) MB + ~1 GB headroom, have ~$((free_kb/1024)) MB. iOS and Android share the APFS container — free space in iOS first." ;;
