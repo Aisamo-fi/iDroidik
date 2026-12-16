@@ -39,7 +39,10 @@ MODEL=$(ios 'uname -a; /usr/bin/sysctl -n hw.machine 2>/dev/null || true' 2>/dev
 echo "  device: $MODEL"
 case "$MODEL" in
   *iPhone9,1*|*iPhone9,3*) ok "iPhone 7 detected" ;;
-  *) die "this is NOT an iPhone 7 (iPhone9,1 / iPhone9,3) — this project ONLY supports the iPhone 7. Stopping." ;;
+  # 7 Plus: the Sandcastle dtbpack has D11/D111 trees (pongo picks by target-type) and the
+  # vendor fwlist has C1F5E,2 -> D11.mtprops. Verified on iPhone9,4 (D111); iPhone9,2 untested.
+  *iPhone9,2*|*iPhone9,4*) warn "iPhone 7 Plus detected — EXPERIMENTAL (verified on iPhone9,4 only)" ;;
+  *) die "this is NOT an iPhone 7 / 7 Plus (iPhone9,1-9,4) — Stopping." ;;
 esac
 IOSVER=$(ios 'plutil -extract ProductVersion raw /System/Library/CoreServices/SystemVersion.plist 2>/dev/null || sw_vers -productVersion 2>/dev/null || grep -a -oE "1[0-9]\.[0-9]+(\.[0-9]+)?" /System/Library/CoreServices/SystemVersion.plist 2>/dev/null | head -1' 2>/dev/null | tr -d '\r' | head -1)
 echo "  iOS: ${IOSVER:-unknown}"
@@ -76,7 +79,8 @@ else
   # refuse if the phone doesn't have room — iOS and Android share the APFS container, so an
   # overflow would hurt iOS, not just Android.
   img_kb=$(( $(wc -c < "$IMAGE") / 1024 ))
-  free_kb=$(ios "df -k /var/mnt/android 2>/dev/null | awk 'NR==2{print \$4}'" 2>/dev/null | tr -d '\r')
+  # parse df on the Mac: palera1n's rootful bootstrap ships no awk on the phone
+  free_kb=$(ios 'df -k /var/mnt/android 2>/dev/null' 2>/dev/null | tr -d '\r' | awk 'NR==2{print $4}')
   case "$free_kb" in
     ''|*[!0-9]*) die "could not read free space on the phone (df failed) — refusing to upload a 3 GB image blind. iOS and Android share the APFS container, so this must be confirmed; check the phone's SSH and re-run." ;;
     *) [ "$free_kb" -gt $((img_kb + 1048576)) ] || die "not enough space on the phone: need ~$((img_kb/1024)) MB + ~1 GB headroom, have ~$((free_kb/1024)) MB. iOS and Android share the APFS container — free space in iOS first." ;;

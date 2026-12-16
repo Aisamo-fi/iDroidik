@@ -7,7 +7,7 @@ cd "$(dirname "$0")/.."
 SP="$SSHPASS_BIN"
 PHONE="root@$IOS_IP"
 ssh_() { $SP -p "$IOS_SSH_PASS" ssh -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o PubkeyAuthentication=no -o LogLevel=ERROR "$@"; }
-ssh_ "$PHONE" 'mkdir -p /var/mnt/android; mount | grep -q " /var/mnt/android " || for d in /dev/disk0s1s*; do [ "$(/System/Library/Filesystems/apfs.fs/apfs.util -p "$d" 2>/dev/null)" = Android ] && { mount -t apfs "$d" /var/mnt/android; break; }; done; ls -l /var/mnt/android'
+ssh_ "$PHONE" 'mkdir -p /var/mnt/android; mount | grep -q "/var/mnt/android " || for d in /dev/disk0s1s*; do [ "$(/System/Library/Filesystems/apfs.fs/apfs.util -p "$d" 2>/dev/null)" = Android ] && { mount -t apfs "$d" /var/mnt/android; break; }; done; ls -l /var/mnt/android'
 echo "uploading nand-a16 (3.1 GB, usually 1-3 minutes)..."
 ssh_ -C "$PHONE" 'cat > /var/mnt/android/nand.part && sync' < nand-a16
 echo "verifying the checksum (~1 min)..."

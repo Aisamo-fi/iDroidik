@@ -23,7 +23,7 @@ ssh_() { "$SSHPASS_BIN" -p "$IOS_SSH_PASS" ssh -o StrictHostKeyChecking=no \
 
 echo "Mounting the Android volume on the phone (found by label, not a hardcoded node)..."
 ssh_ '
-if ! mount | grep -q " /var/mnt/android "; then
+if ! mount | grep -q "/var/mnt/android "; then
   mkdir -p /var/mnt/android
   DEV=""
   for d in /dev/disk0s1s*; do

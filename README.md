@@ -39,6 +39,8 @@ Prefer to do it by hand? Use the quick start below.
 ## What you need
 
 - An **iPhone 7** (model `iPhone9,3`/`iPhone9,1`) on **iOS 15.x**, checkm8-capable.
+  **iPhone 7 Plus** is experimental: verified on one `iPhone9,4` (D111, iOS 15.8.5), see
+  [`docs/STATE.md`](docs/STATE.md); `iPhone9,2` is untested.
   This is destructive-adjacent low-level work — a spare phone is strongly advised.
   **Never restore the phone** (that can wipe it; setup only adds a volume).
 - A **Mac** with a USB cable. **Apple Silicon only** in practice — the prebuilt pongo loaders

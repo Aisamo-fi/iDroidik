@@ -46,7 +46,8 @@ Scope — do ONLY the install. Do NOT run `./android.sh deploy`, `save`, `restor
 do any ROADMAP/development work on my phone.
 
 Hard rules — never break these:
-- This ONLY works on an iPhone 7 (iPhone9,1 / iPhone9,3) on iOS 15, from a Mac. Verify the
+- This ONLY works on an iPhone 7 (iPhone9,1 / iPhone9,3) on iOS 15, from a Mac. (iPhone 7 Plus
+  iPhone9,4 is experimental and was verified once; iPhone9,2 is untested.) Verify the
   model AND that iOS is 15.x (e.g. via ideviceinfo ProductType/ProductVersion, or sysctl
   hw.machine over SSH). If the device, iOS version, or host is anything else, STOP and tell me.
 - NEVER restore, erase, reset, re-flash, factory-wipe, or re-image the iPhone, and never run

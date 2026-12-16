@@ -346,7 +346,7 @@ save_ud_conf() { printf 'UD_NONCE=%s\nUD_HDR=%s\n' "$UD_NONCE" "$UD_HDR" > "$UD_
 
 ensure_userdata_img() { # needs jailbroken iOS
   step "Android persistent storage: checking userdata.img"
-  ios 'mkdir -p /var/mnt/android; mount | grep -q " /var/mnt/android " || for d in /dev/disk0s1s*; do [ "$(/System/Library/Filesystems/apfs.fs/apfs.util -p "$d" 2>/dev/null)" = Android ] && { mount -t apfs "$d" /var/mnt/android; break; }; done' || fail "the Android volume did not mount"
+  ios 'mkdir -p /var/mnt/android; mount | grep -q "/var/mnt/android " || for d in /dev/disk0s1s*; do [ "$(/System/Library/Filesystems/apfs.fs/apfs.util -p "$d" 2>/dev/null)" = Android ] && { mount -t apfs "$d" /var/mnt/android; break; }; done' || fail "the Android volume did not mount"
   local have; have=$(ios 'ls -ln /var/mnt/android/userdata.img 2>/dev/null' | awk '{print $5}')
   if [ -n "$have" ]; then
     [ -n "$UD_NONCE" ] || { warn "userdata.img exists but $UD_CONF is lost -- leaving the file alone, /data will be in RAM"; return; }
@@ -428,7 +428,7 @@ EOT
 deploy_nand() { # local-nand local-sha-file
   step "Stage 2/3: updating Android 16 on the phone"
   local want; want=$(cut -d' ' -f1 "$2")
-  ios 'mkdir -p /var/mnt/android; mount | grep -q " /var/mnt/android " || for d in /dev/disk0s1s*; do [ "$(/System/Library/Filesystems/apfs.fs/apfs.util -p "$d" 2>/dev/null)" = Android ] && { mount -t apfs "$d" /var/mnt/android; break; }; done' || fail "the Android volume did not mount"
+  ios 'mkdir -p /var/mnt/android; mount | grep -q "/var/mnt/android " || for d in /dev/disk0s1s*; do [ "$(/System/Library/Filesystems/apfs.fs/apfs.util -p "$d" 2>/dev/null)" = Android ] && { mount -t apfs "$d" /var/mnt/android; break; }; done' || fail "the Android volume did not mount"
   local have; have=$(ios 'cat /var/mnt/android/nand.sha256 2>/dev/null' | tr -d '\r\n ')
   if [ -z "$have" ]; then
     echo "  no version marker on the phone -- computing the checksum (~1 min)"
