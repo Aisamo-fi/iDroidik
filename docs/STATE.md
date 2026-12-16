@@ -51,6 +51,25 @@ software-rendered desktop on a phone with no GPU driver — set expectations acc
 - CPU cap: `persist.sc.cpu_max=1644000` (thermal guard steps it down further).
 - Shipped image `nand-a16` sha256 prefix `437cf287…`; the split parts verify against it.
 
+## Also verified: iPhone 7 Plus (experimental)
+
+Verified 2026-12-16 on one iPhone 7 Plus (iPhone9,4 / D111AP, 3 GB RAM), iOS 15.8.5, palera1n 2.4
+rootful with a partial fakefs (`-f -B`), booted from an M1 Mac. Same kernel, dtbpack and
+`nand-a16` image as above, unchanged.
+
+| Area | Status | Notes |
+|------|--------|-------|
+| Boot to Android UI | ✅ | `/proc/device-tree/hardware-model` = `D111`: pongo picks the D111 tree from the dtbpack. |
+| RAM | ✅ | 3 GB seen (`MemTotal` ~2.9 GiB). |
+| Touchscreen | ✅ | hx-touchd loads `D11.mtprops` (personality `C1F5E,2`, already in the vendor fwlist). |
+| Wi-Fi + internet | ✅ | BCM4355, 2.4 + 5 GHz, WPA2, WebView browsing. The firmware crashes on the first load and brcmfmac retries successfully by itself. iOS ships both `olaf` (7 Plus) and `sven` (7) NVRAM files. |
+| Persistent /data | ✅ mounted | 5 GB `userdata.img` via `setup-device.sh` (capped to keep 3 GB for iOS on a 32 GB phone). Survival across a reboot not yet re-checked. |
+| ADB root | ✅ | `uid=0`, SELinux permissive, as on the 7. |
+
+Display is 1080x1920 at 326 dpi native; `android.sh tune` renders at 450x800 (same 9:16 ratio).
+iPhone9,2 (D11, Qualcomm) is untested: its Wi-Fi sits on a different PCIe port, the dtbpack has a
+separate D11 tree for it.
+
 ## Hard constraints (do not relearn these the hard way)
 
 - **NEVER restore/erase the iPhone.** Setup only ADDS an APFS volume; iOS must keep booting
@@ -63,3 +82,7 @@ software-rendered desktop on a phone with no GPU driver — set expectations acc
 - Phone→Mac USB transfers die past a trickle; use ADB-over-Wi-Fi in 4 MB verified chunks
   (already implemented in android.sh).
 - Kernels built with gcc 9 reset to iOS after ~45 s. Build with gcc 7.5 only.
+- palera1n's rootful bootstrap has **no awk** on the phone: parse command output on the Mac,
+  not inside `ssh`.
+- On iOS, `mount` lists `/var/mnt/android` as `/private/var/mnt/android`: match
+  `"/var/mnt/android "`, not `" /var/mnt/android "`.
