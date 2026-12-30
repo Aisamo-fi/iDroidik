@@ -50,6 +50,8 @@ software-rendered desktop on a phone with no GPU driver — set expectations acc
   run `RENDER=gl ./android.sh tune` for the known-good config.
 - CPU cap: `persist.sc.cpu_max=1644000` (thermal guard steps it down further).
 - Shipped image `nand-a16` sha256 prefix `437cf287…`; the split parts verify against it.
+- Host check: `tools/test-image-parts.sh` splits and rejoins a small synthetic image.
+  Only the numbered parts in the current manifest are joined, even in a reused directory.
 
 ## Hard constraints (do not relearn these the hard way)
 
